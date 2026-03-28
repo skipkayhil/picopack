@@ -1,7 +1,21 @@
 # frozen_string_literal: true
 
 class TestPicopack < PicopackTestCase
-  def test_that_it_has_a_version_number
-    refute_nil ::Picopack::VERSION
+  test "parses nil" do
+    buffer = "\xC0".b
+
+    assert_nil Picopack.load(buffer)
+  end
+
+  test "parses false" do
+    buffer = "\xC2".b
+
+    assert_equal false, Picopack.load(buffer)
+  end
+
+  test "parses true" do
+    buffer = "\xC3".b
+
+    assert_equal true, Picopack.load(buffer)
   end
 end
