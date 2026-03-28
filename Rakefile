@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 require "bundler/gem_tasks"
-require "minitest/test_task"
+require "megatest/test_task"
 
-Minitest::TestTask.create
+Megatest::TestTask.create
 
 require "rubocop/rake_task"
 

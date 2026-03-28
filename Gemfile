@@ -8,6 +8,6 @@ gemspec
 gem "irb"
 gem "rake", "~> 13.0"
 
-gem "minitest", "~> 5.16"
+gem "megatest"
 
 gem "rubocop", "~> 1.21"

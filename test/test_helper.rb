@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 $LOAD_PATH.unshift File.expand_path("../lib", __dir__)
+
 require "picopack"
 
-require "minitest/autorun"
+class PicopackTestCase < Megatest::Test
+end
