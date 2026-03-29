@@ -5,8 +5,6 @@ require "megatest/test_task"
 
 Megatest::TestTask.create
 
-require "rubocop/rake_task"
+require "standard/rake"
 
-RuboCop::RakeTask.new
-
-task default: %i[test rubocop]
+task default: %i[test standard]

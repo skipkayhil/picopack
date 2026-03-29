@@ -10,4 +10,4 @@ gem "rake", "~> 13.0"
 
 gem "megatest"
 
-gem "rubocop", "~> 1.21"
+gem "standard", ">= 1.35.1"

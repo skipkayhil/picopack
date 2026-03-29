@@ -4,7 +4,7 @@ class TestPicopack < PicopackTestCase
   test "parses fixmap" do
     buffer = "\x81\xA4pico\xC3".b
 
-    assert_equal({ "pico" => true }, Picopack.load(buffer))
+    assert_equal({"pico" => true}, Picopack.load(buffer))
   end
 
   test "parses fixstr" do
