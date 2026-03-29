@@ -25,6 +25,19 @@ module Picopack
         str = @buffer.byteslice(@cursor, len)
         @cursor += len
         str
+      # fixmap
+      when 0x80, 0x81, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87, 0x88, 0x89, 0x8a, 0x8b, 0x8c, 0x8d, 0x8e, 0x8f
+        len = byte & 15
+        i = 0
+        map = Hash.new(capacity: len)
+
+        while i < len
+          map[read] = read
+
+          i += 1
+        end
+
+        map
       end
     end
 
