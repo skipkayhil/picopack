@@ -1,6 +1,12 @@
 # frozen_string_literal: true
 
 class TestPicopack < PicopackTestCase
+  test "parses fixstr" do
+    buffer = "\xA4pico".b
+
+    assert_equal "pico", Picopack.load(buffer)
+  end
+
   test "parses nil" do
     buffer = "\xC0".b
 
