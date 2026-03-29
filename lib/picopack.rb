@@ -51,6 +51,13 @@ module Picopack
         end
 
         array
+      else
+        # only literals above for opt_case_dispatch
+
+        # positive fixint
+        if byte <= 0x7f
+          byte & 127
+        end
       end
     end
 

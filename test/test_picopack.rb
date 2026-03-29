@@ -1,6 +1,12 @@
 # frozen_string_literal: true
 
 class TestPicopack < PicopackTestCase
+  test "parses fixint" do
+    buffer = "\x43".b
+
+    assert_equal 67, Picopack.load(buffer)
+  end
+
   test "parses fixmap" do
     buffer = "\x81\xA4pico\xC3".b
 
