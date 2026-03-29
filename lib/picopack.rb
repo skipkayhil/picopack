@@ -38,6 +38,19 @@ module Picopack
         end
 
         map
+      # fixarray
+      when 0x90, 0x91, 0x92, 0x93, 0x94, 0x95, 0x96, 0x97, 0x98, 0x99, 0x9a, 0x9b, 0x9c, 0x9d, 0x9e, 0x9f
+        len = byte & 15
+        i = 0
+        array = Array.new(len)
+
+        while i < len
+          array[i] = read
+
+          i += 1
+        end
+
+        array
       end
     end
 

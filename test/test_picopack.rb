@@ -7,6 +7,12 @@ class TestPicopack < PicopackTestCase
     assert_equal({"pico" => true}, Picopack.load(buffer))
   end
 
+  test "parses fixarray" do
+    buffer = "\x92\xA4pico\xA4pack".b
+
+    assert_equal ["pico", "pack"], Picopack.load(buffer)
+  end
+
   test "parses fixstr" do
     buffer = "\xA4pico".b
 
