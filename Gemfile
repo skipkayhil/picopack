@@ -11,3 +11,9 @@ gem "rake", "~> 13.0"
 gem "megatest"
 
 gem "standard", ">= 1.35.1"
+
+gem "activerecord"
+gem "paquito"
+gem "benchmark-ips"
+gem "sqlite3"
+gem "vernier"

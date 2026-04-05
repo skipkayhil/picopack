@@ -51,12 +51,49 @@ module Picopack
         end
 
         array
+      # uint 16
+      when 0xcd
+        (read_byte << 8) + read_byte
+      # uint 32
+      when 0xce
+        (((((read_byte << 8) + read_byte) << 8) + read_byte) << 8) + read_byte
+      # str 8
+      when 0xd9
+        len = read_byte
+
+        str = @buffer.byteslice(@cursor, len)
+        @cursor += len
+        str
+      # str 16
+      when 0xda
+        len = (read_byte << 8) + read_byte
+
+        str = @buffer.byteslice(@cursor, len)
+        @cursor += len
+        str
+      # map 16
+      when 0xde
+        len = (read_byte << 8) + read_byte
+        i = 0
+        map = Hash.new(capacity: len)
+
+        while i < len
+          map[read] = read
+
+          i += 1
+        end
+
+        map
       else
         # only literals above for opt_case_dispatch
 
         # positive fixint
         if byte <= 0x7f
           byte & 127
+        else
+          # TODO: once all the other bytes are covered, this else will only be
+          # negative fixint
+          raise "Unimplemented type: 0x#{byte.to_s(16)}"
         end
       end
     end
