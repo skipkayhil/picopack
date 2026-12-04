@@ -28,3 +28,5 @@ jobs:
           ruby-version: ruby
 
       - uses: rubygems/release-gem@v1
+        with:
+          owner: "156769"
