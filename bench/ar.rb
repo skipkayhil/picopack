@@ -40,14 +40,14 @@ ActiveRecord::Schema.define do
     t.boolean(:boolean3)
     t.string(:string15)
     t.string(:string16)
-    # t.datetime(:datetime1)
+    t.datetime(:datetime1)
     t.string(:string17)
     t.string(:string18)
     t.string(:string19)
     t.boolean(:boolean4)
     t.string(:string20)
-    # t.datetime(:created_at)
-    # t.datetime(:updated_at)
+    t.datetime(:created_at)
+    t.datetime(:updated_at)
     t.string(:string21)
     t.string(:string22)
     t.integer(:integer4)
@@ -68,7 +68,7 @@ TEXT_BLOB = <<~TEXT
   in culpa qui officia deserunt mollit anim id est laborum.
 TEXT
 
-# now = Time.utc(2026, 3, 4, 18, 49, 17)
+now = Time.utc(2026, 3, 4, 18, 49, 17)
 
 record = Record.create!(
   string1: "short1",
@@ -96,14 +96,14 @@ record = Record.create!(
   boolean3: false,
   string15: "en",
   string16: "a" * 64,
-  # datetime1: nil,
+  datetime1: nil,
   string17: "a_slightly_longer_string",
   string18: nil,
   string19: nil,
   boolean4: false,
   string20: nil,
-  # created_at: now,
-  # updated_at: now,
+  created_at: now,
+  updated_at: now,
   string21: nil,
   string22: nil,
   integer4: 1,
@@ -115,9 +115,19 @@ codec = Paquito::Types::ActiveRecordPacker
 bytes = codec.dump(record).freeze
 factory = codec::FACTORY
 
+picoder = Picopack::Coder.new
+picoder.register(11) do |coder, buffer, cursor, len|
+  ::Time.at_without_coercion(
+    coder.read(buffer, cursor) { |pos| cursor = pos },
+    coder.read(buffer, cursor) { |pos| cursor = pos },
+    :nanosecond,
+    in: coder.read(buffer, cursor) { |pos| cursor = pos }
+  )
+end
+
 # Sanity check
 factory.load(bytes).tap do |restored|
-  pico = Picopack.load(bytes)
+  pico = picoder.load(bytes)
 
   unless restored == pico
     # binding.irb
@@ -139,6 +149,6 @@ puts "=== load ==="
 Benchmark.ips do |x|
   x.save!("/tmp/paquito-bench-active-record-load.json")
   x.report("msgpack load (#{stage})") { factory.load(bytes) }
-  x.report("picopack load (#{stage})") { Picopack.load(bytes) }
+  x.report("picopack load (#{stage})") { picoder.load(bytes) }
   x.compare!(order: :baseline)
 end

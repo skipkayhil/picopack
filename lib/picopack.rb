@@ -10,11 +10,21 @@ module Picopack
   end
 
   class Coder
+    def initialize
+      @registry = DEFAULT_REGISTRY.dup
+    end
+
+    def register(type, &block)
+      unless type in (0..127)
+        raise ArgumentError, "Type '#{type}' outside range 0 - 127"
+      end
+
+      @registry[type] = block
+    end
+
     def load(buffer)
       read(buffer, 0) {}
     end
-
-    private
 
     def read(buffer, cursor)
       byte = buffer.getbyte(cursor)
@@ -60,6 +70,14 @@ module Picopack
         end
 
         array
+      # ext 8
+      when 0xc7
+        len = buffer.getbyte(cursor)
+        type = buffer.getbyte(cursor + 1)
+
+        ext = @registry[type].call(self, buffer, cursor + 2, len)
+        cursor += (len + 2)
+        ext
       # uint 16
       when 0xcd
         num = (buffer.getbyte(cursor) << 8) + buffer.getbyte(cursor + 1)
@@ -116,6 +134,11 @@ module Picopack
       yield cursor
       value
     end
+
+    DEFAULT_REGISTRY = 128.times.map do |i|
+      ->(_, _, _, _) { raise "Unknown type '#{i}'!" }
+    end.freeze
+    private_constant :DEFAULT_REGISTRY
   end
 
   DEFAULT = Coder.new.freeze
