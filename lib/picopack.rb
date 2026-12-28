@@ -3,16 +3,24 @@
 require_relative "picopack/version"
 
 module Picopack
-  class Parser
-    def initialize(buffer)
-      @buffer = buffer
-      @cursor = 0
+  class << self
+    def load(buffer)
+      DEFAULT.load(buffer)
+    end
+  end
+
+  class Coder
+    def load(buffer)
+      read(buffer, 0) {}
     end
 
-    def read
-      byte = read_byte
+    private
 
-      case byte
+    def read(buffer, cursor)
+      byte = buffer.getbyte(cursor)
+      cursor += 1
+
+      value = case byte
       when 0xc0 then nil
       when 0xc2 then false
       when 0xc3 then true
@@ -22,8 +30,8 @@ module Picopack
 
         len = byte & 31
 
-        str = @buffer.byteslice(@cursor, len)
-        @cursor += len
+        str = buffer.byteslice(cursor, len)
+        cursor += len
         str
       # fixmap
       when 0x80, 0x81, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87, 0x88, 0x89, 0x8a, 0x8b, 0x8c, 0x8d, 0x8e, 0x8f
@@ -32,7 +40,8 @@ module Picopack
         map = Hash.new(capacity: len)
 
         while i < len
-          map[read] = read
+          key = read(buffer, cursor) { |pos| cursor = pos }
+          map[key] = read(buffer, cursor) { |pos| cursor = pos }
 
           i += 1
         end
@@ -45,7 +54,7 @@ module Picopack
         array = Array.new(len)
 
         while i < len
-          array[i] = read
+          array[i] = read(buffer, cursor) { |pos| cursor = pos }
 
           i += 1
         end
@@ -53,32 +62,40 @@ module Picopack
         array
       # uint 16
       when 0xcd
-        (read_byte << 8) + read_byte
+        num = (buffer.getbyte(cursor) << 8) + buffer.getbyte(cursor + 1)
+        cursor += 2
+        num
       # uint 32
       when 0xce
-        (((((read_byte << 8) + read_byte) << 8) + read_byte) << 8) + read_byte
+        num = (((((buffer.getbyte(cursor) << 8) + buffer.getbyte(cursor + 1)) << 8) + buffer.getbyte(cursor + 2)) << 8) + buffer.getbyte(cursor + 3)
+        cursor += 4
+        num
       # str 8
       when 0xd9
-        len = read_byte
+        len = buffer.getbyte(cursor)
+        cursor += 1
 
-        str = @buffer.byteslice(@cursor, len)
-        @cursor += len
+        str = buffer.byteslice(cursor, len)
+        cursor += len
         str
       # str 16
       when 0xda
-        len = (read_byte << 8) + read_byte
+        len = (buffer.getbyte(cursor) << 8) + buffer.getbyte(cursor + 1)
+        cursor += 2
 
-        str = @buffer.byteslice(@cursor, len)
-        @cursor += len
+        str = buffer.byteslice(cursor, len)
+        cursor += len
         str
       # map 16
       when 0xde
-        len = (read_byte << 8) + read_byte
+        len = (buffer.getbyte(cursor) << 8) + buffer.getbyte(cursor + 1)
+        cursor += 2
         i = 0
         map = Hash.new(capacity: len)
 
         while i < len
-          map[read] = read
+          key = read(buffer, cursor) { |pos| cursor = pos }
+          map[key] = read(buffer, cursor) { |pos| cursor = pos }
 
           i += 1
         end
@@ -96,18 +113,10 @@ module Picopack
           raise "Unimplemented type: 0x#{byte.to_s(16)}"
         end
       end
-    end
-
-    def read_byte
-      b = @buffer.getbyte(@cursor)
-      @cursor += 1
-      b
+      yield cursor
+      value
     end
   end
 
-  module_function
-
-  def load(buffer)
-    Parser.new(buffer).read
-  end
+  DEFAULT = Coder.new.freeze
 end
